@@ -1,0 +1,38 @@
+# Claves y credenciales
+.env
+.env.local
+.env.*
+
+# Datos sensibles
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Outputs y datos intermedios (grandes)
+data/raw/*.csv
+data/interim/*.csv
+data/processed/*.csv
+output_final/
+
+# Docker
+.dockerignore
+
+# GeoJSON intermedios
+mapa/barrios_mini.js
+mapa/barrios_embed.js
+mapa/barrios_simplified.geojson
+
+# Respuestas locales del servidor
+juego/respuestas_awi.csv
+juego/respuestas_awi.xlsx

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWI - Alicante Water Intelligence</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a1628; }
+        #map { width: 100%; height: 100vh; }
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 100%);
+            padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 2px solid #2196F3; box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header h1 { color: #fff; font-size: 20px; font-weight: 600; }
+        .header h1 span { color: #42A5F5; }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #42A5F5, #1565C0); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .controls {
+            position: fixed; top: 70px; left: 20px; z-index: 1000;
+            background: rgba(10, 22, 40, 0.95); border: 1px solid #2196F3; border-radius: 12px;
+            padding: 20px; width: 340px; backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .controls h3 { color: #42A5F5; font-size: 13px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .year-selector { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+        .year-btn { padding: 6px 10px; background: #1a3a5c; color: #90CAF9; border: 1px solid #2a4a6c; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.2s; }
+        .year-btn.active { background: #1565C0; color: #fff; border-color: #42A5F5; }
+        .year-btn.has-real { border-bottom: 2px solid #4CAF50; }
+        .year-btn:hover { background: #1a4a6c; }
+        .month-label { color: #fff; font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+        .month-sublabel { color: #90CAF9; font-size: 12px; text-align: center; margin-bottom: 10px; }
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: #1a3a5c; border-radius: 3px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; background: #42A5F5; border-radius: 50%; cursor: pointer; border: 2px solid #fff; }
+        input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; background: #42A5F5; border-radius: 50%; cursor: pointer; border: 2px solid #fff; }
+        .month-dots { display: flex; justify-content: space-between; padding: 4px 2px; margin-top: 4px; }
+        .month-dot { color: #607D8B; font-size: 10px; cursor: pointer; transition: color 0.2s; }
+        .month-dot.active { color: #42A5F5; font-weight: bold; }
+        .mode-indicator { margin-top: 14px; padding: 10px; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 600; }
+        .mode-real { background: rgba(76,175,80,0.15); color: #4CAF50; border: 1px solid #4CAF50; }
+        .mode-forecast { background: rgba(33,150,243,0.15); color: #42A5F5; border: 1px solid #42A5F5; }
+        .view-toggle { display: flex; gap: 6px; margin-top: 14px; margin-bottom: 14px; }
+        .view-btn { flex: 1; padding: 8px 10px; background: #1a3a5c; color: #90CAF9; border: 1px solid #2a4a6c; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; text-align: center; transition: all 0.2s; }
+        .view-btn.active { background: #1565C0; color: #fff; border-color: #42A5F5; }
+        .view-btn:hover { background: #1a4a6c; }
+        .view-btn.disabled { opacity: 0.4; pointer-events: none; }
+        .stats-box { background: #0d1f35; border-radius: 8px; padding: 12px; margin-top: 10px; }
+        .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #1a3050; }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: #78909C; font-size: 12px; }
+        .stat-value { color: #fff; font-size: 14px; font-weight: 600; }
+        .legend { position: fixed; bottom: 30px; left: 20px; z-index: 1000; background: rgba(10, 22, 40, 0.95); border: 1px solid #2196F3; border-radius: 12px; padding: 16px; backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        .legend h4 { color: #42A5F5; font-size: 12px; margin-bottom: 8px; text-transform: uppercase; }
+        .legend-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: #ccc; font-size: 12px; }
+        .legend-color { width: 20px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2); }
+        .gradient-bar { height: 14px; border-radius: 3px; width: 100%; margin: 6px 0; border: 1px solid rgba(255,255,255,0.2); }
+        .gradient-labels { display: flex; justify-content: space-between; color: #78909C; font-size: 10px; }
+        .info-panel { position: fixed; top: 70px; right: 20px; z-index: 1000; background: rgba(10, 22, 40, 0.95); border: 1px solid #2196F3; border-radius: 12px; padding: 20px; width: 300px; backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); display: none; }
+        .info-panel.visible { display: block; }
+        .info-panel h3 { color: #fff; font-size: 16px; margin-bottom: 4px; }
+        .info-panel .subtitle { color: #78909C; font-size: 12px; margin-bottom: 12px; }
+        .metric-card { background: #0d1f35; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+        .metric-label { color: #78909C; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .metric-value { color: #fff; font-size: 22px; font-weight: 700; margin-top: 2px; }
+        .metric-unit { color: #607D8B; font-size: 12px; }
+        .diff-bar-container { background: #1a3050; border-radius: 4px; height: 8px; width: 100%; margin-top: 8px; position: relative; overflow: hidden; }
+        .diff-bar-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #607D8B; }
+        .diff-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; transition: all 0.3s; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+        .badge-verde { background: rgba(76,175,80,0.2); color: #4CAF50; border: 1px solid #4CAF50; }
+        .badge-amarillo { background: rgba(255,193,7,0.2); color: #FFC107; border: 1px solid #FFC107; }
+        .badge-rojo { background: rgba(244,67,54,0.2); color: #F44336; border: 1px solid #F44336; }
+        .badge-forecast { background: rgba(33,150,243,0.2); color: #42A5F5; border: 1px solid #42A5F5; }
+        @media (max-width: 768px) { .controls { width: 280px; left: 10px; top: 60px; padding: 14px; } .info-panel { width: 260px; right: 10px; } }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="logo-icon">&#x1F4A7;</div>
+        <h1><span>AWI</span> &mdash; Alicante Water Intelligence</h1>
+    </div>
+    <div style="color: #78909C; font-size: 12px;">Hackathon AMAEM &middot; Predicci&oacute;n 2024-2030</div>
+</div>
+<div class="controls">
+    <h3>A&ntilde;o</h3>
+    <div class="year-selector" id="yearSelector"></div>
+    <h3>Mes</h3>
+    <div class="month-label" id="monthLabel">Julio</div>
+    <div class="month-sublabel" id="yearSubLabel">2024</div>
+    <input type="range" id="monthSlider" min="1" max="12" value="7" step="1">
+    <div class="month-dots" id="monthDots"></div>
+    <div class="mode-indicator mode-real" id="modeIndicator">2024 &mdash; Datos reales vs predicci&oacute;n</div>
+    <div class="view-toggle" id="viewToggle">
+        <div class="view-btn active" id="btnSemaforo" onclick="setView('semaforo')">Sem&aacute;foro aver&iacute;as</div>
+        <div class="view-btn" id="btnPrediccion" onclick="setView('prediccion')">Consumo predicho</div>
+    </div>
+    <div class="stats-box">
+        <div class="stat-row"><span class="stat-label" id="labelStat1">Barrios en verde</span><span class="stat-value" id="stat1" style="color:#4CAF50">--</span></div>
+        <div class="stat-row"><span class="stat-label" id="labelStat2">Barrios en amarillo</span><span class="stat-value" id="stat2" style="color:#FFC107">--</span></div>
+        <div class="stat-row"><span class="stat-label" id="labelStat3">Barrios en rojo</span><span class="stat-value" id="stat3" style="color:#F44336">--</span></div>
+        <div class="stat-row"><span class="stat-label">Consumo total predicho</span><span class="stat-value" id="statTotal">--</span></div>
+    </div>
+</div>
+<div class="legend" id="legendBox"></div>
+<div class="info-panel" id="infoPanel">
+    <h3 id="infoBarrio">--</h3>
+    <div class="subtitle" id="infoSub">--</div>
+    <div class="metric-card"><div class="metric-label">Consumo predicho</div><div class="metric-value" id="infoPred">--</div><div class="metric-unit">metros c&uacute;bicos</div></div>
+    <div class="metric-card" id="realCard"><div class="metric-label">Consumo real</div><div class="metric-value" id="infoReal">--</div><div class="metric-unit">metros c&uacute;bicos</div></div>
+    <div class="metric-card" id="diffCard"><div class="metric-label">Diferencia</div><div class="metric-value" id="infoDiff">--</div><div class="diff-bar-container"><div class="diff-bar-center"></div><div class="diff-bar-fill" id="infoDiffBar"></div></div></div>
+    <div style="text-align:center;margin-top:12px"><span class="badge" id="infoBadge">--</span></div>
+</div>
+<div id="map"></div>
+<script>
+var MONTHS=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var geoData = "%%GEO_DATA%%";
+var globalStats = "%%STATS_DATA%%";
+var currentYear=2024, currentMonth=7, currentView='semaforo', geoLayer=null, hasRealData=true;
+
+var map=L.map('map',{center:[38.355,-0.46],zoom:13,zoomControl:false});
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'OpenStreetMap, CARTO',maxZoom:19}).addTo(map);
+
+var ys=document.getElementById('yearSelector');
+for(var y=2024;y<=2030;y++){var b=document.createElement('div');b.className='year-btn'+(y===2024?' active has-real':'');b.textContent=y;b.dataset.year=y;b.onclick=(function(yr){return function(){updateYear(yr);};})(y);ys.appendChild(b);}
+
+var dc=document.getElementById('monthDots');
+for(var i=1;i<=12;i++){var d=document.createElement('span');d.className='month-dot'+(i===7?' active':'');d.textContent=MONTHS[i].substring(0,3);d.dataset.month=i;d.onclick=(function(m){return function(){document.getElementById('monthSlider').value=m;updateMonth(m);};})(i);dc.appendChild(d);}
+document.getElementById('monthSlider').addEventListener('input',function(){updateMonth(parseInt(this.value));});
+
+function getSemColor(diff){var a=Math.abs(diff);return a<=10?'#4CAF50':a<=25?'#FFC107':'#F44336';}
+function getSemLabel(diff){var a=Math.abs(diff);return a<=10?'VERDE':a<=25?'AMARILLO':'ROJO';}
+function getBlueScale(v,mn,mx){if(mx===mn)return'rgb(100,181,246)';var t=(v-mn)/(mx-mn);var r=Math.round(187-187*t+13*t);var g=Math.round(222-222*t+71*t);var b=Math.round(251-251*t+167*t);return'rgb('+r+','+g+','+b+')';}
+function fmt(n){return n.toLocaleString('es-ES',{maximumFractionDigits:0});}
+
+function updateMap(){
+    if(geoLayer)map.removeLayer(geoLayer);
+    var key=currentYear+'_'+currentMonth;
+    var st=globalStats[key]||{min:0,max:1};
+    hasRealData=(currentYear===2024);
+    var cnt={v:0,a:0,r:0,t:0};
+    geoLayer=L.geoJSON(geoData,{
+        style:function(feature){
+            var d=feature.properties.data,ok=feature.properties.has_data&&d&&d[key];
+            if(!ok)return{fillColor:'#1a2a3a',color:'#2a3a4a',weight:1,fillOpacity:0.4};
+            var v=d[key],fc;
+            if(hasRealData&&currentView==='semaforo'&&v.diff!==null){
+                fc=getSemColor(v.diff);var ab=Math.abs(v.diff);
+                if(ab<=10)cnt.v++;else if(ab<=25)cnt.a++;else cnt.r++;
+            }else{fc=getBlueScale(v.pred,st.min,st.max);cnt.v++;}
+            cnt.t+=v.pred;
+            return{fillColor:fc,color:'#4a6a8a',weight:1.5,fillOpacity:0.7};
+        },
+        onEachFeature:function(feature,layer){
+            var d=feature.properties.data,ok=feature.properties.has_data&&d&&d[key];
+            if(!ok){layer.bindTooltip('<b>'+feature.properties.barrio+'</b><br><i>Sin datos</i>',{sticky:true});return;}
+            var v=d[key];
+            layer.on('mouseover',function(){this.setStyle({weight:3,color:'#fff',fillOpacity:0.9});this.bringToFront();});
+            layer.on('mouseout',function(){geoLayer.resetStyle(this);});
+            layer.on('click',function(){showInfo(feature.properties.barrio,v,key);});
+            var tip='<div style="font-size:13px;min-width:190px"><b>'+feature.properties.barrio+'</b><br>Pred: '+fmt(v.pred)+' m\u00b3';
+            if(hasRealData&&v.real!==null){var sc=getSemColor(v.diff);var sign=v.diff>0?'+':'';tip+='<br>Real: '+fmt(v.real)+' m\u00b3<br><span style="color:'+sc+';font-weight:bold">'+sign+v.diff+'%</span>';}
+            tip+='</div>';layer.bindTooltip(tip,{sticky:true});
+        }
+    }).addTo(map);
+
+    if(hasRealData&&currentView==='semaforo'){
+        document.getElementById('labelStat1').textContent='Barrios en verde';
+        document.getElementById('labelStat2').textContent='Barrios en amarillo';
+        document.getElementById('labelStat3').textContent='Barrios en rojo';
+        document.getElementById('stat1').textContent=cnt.v;document.getElementById('stat1').style.color='#4CAF50';
+        document.getElementById('stat2').textContent=cnt.a;document.getElementById('stat2').style.color='#FFC107';
+        document.getElementById('stat3').textContent=cnt.r;document.getElementById('stat3').style.color='#F44336';
+    }else{
+        document.getElementById('labelStat1').textContent='Barrios con datos';
+        document.getElementById('labelStat2').textContent='';document.getElementById('labelStat3').textContent='';
+        document.getElementById('stat1').textContent=cnt.v;document.getElementById('stat1').style.color='#42A5F5';
+        document.getElementById('stat2').textContent='';document.getElementById('stat3').textContent='';
+    }
+    document.getElementById('statTotal').textContent=fmt(cnt.t)+' m\u00b3';
+    updateLegend();updateModeIndicator();
+}
+
+function showInfo(barrio,data,key){
+    document.getElementById('infoPanel').classList.add('visible');
+    document.getElementById('infoBarrio').textContent=barrio;
+    var p=key.split('_');document.getElementById('infoSub').textContent=MONTHS[parseInt(p[1])]+' '+p[0];
+    document.getElementById('infoPred').textContent=fmt(data.pred);
+    var rc=document.getElementById('realCard'),dc2=document.getElementById('diffCard'),badge=document.getElementById('infoBadge');
+    if(hasRealData&&data.real!==null){
+        rc.style.display='block';dc2.style.display='block';
+        document.getElementById('infoReal').textContent=fmt(data.real);
+        var sign=data.diff>0?'+':'',color=getSemColor(data.diff);
+        document.getElementById('infoDiff').innerHTML='<span style="color:'+color+'">'+sign+data.diff+'%</span>';
+        var bar=document.getElementById('infoDiffBar'),ad=Math.min(Math.abs(data.diff),30),w=(ad/30)*50;
+        bar.style.background=color;
+        if(data.diff>=0){bar.style.left='50%';bar.style.width=w+'%';}else{bar.style.left=(50-w)+'%';bar.style.width=w+'%';}
+        var lbl=getSemLabel(data.diff);badge.textContent=lbl;badge.className='badge badge-'+lbl.toLowerCase();
+    }else{
+        rc.style.display='none';dc2.style.display='none';
+        badge.textContent='PREDICCI\u00d3N';badge.className='badge badge-forecast';
+    }
+}
+
+function updateLegend(){
+    var lb=document.getElementById('legendBox');
+    if(hasRealData&&currentView==='semaforo'){
+        lb.innerHTML='<h4>Detecci\u00f3n de aver\u00edas</h4><div class="legend-item"><div class="legend-color" style="background:#4CAF50"></div> Normal (&lt;10%)</div><div class="legend-item"><div class="legend-color" style="background:#FFC107"></div> Vigilar (10-25%)</div><div class="legend-item"><div class="legend-color" style="background:#F44336"></div> Posible aver\u00eda (&gt;25%)</div><div class="legend-item"><div class="legend-color" style="background:#1a2a3a"></div> Sin datos</div>';
+    }else{
+        var s=globalStats[currentYear+'_'+currentMonth]||{min:0,max:1};
+        lb.innerHTML='<h4>Consumo predicho (m\u00b3)</h4><div class="gradient-bar" style="background:linear-gradient(to right,rgb(187,222,251),rgb(13,71,167))"></div><div class="gradient-labels"><span>'+fmt(s.min)+'</span><span>'+fmt(s.max)+'</span></div><div class="legend-item" style="margin-top:6px"><div class="legend-color" style="background:#1a2a3a"></div> Sin datos</div>';
+    }
+}
+
+function updateModeIndicator(){
+    var mi=document.getElementById('modeIndicator');
+    if(hasRealData){
+        mi.className='mode-indicator mode-real';mi.innerHTML=currentYear+' &mdash; Datos reales vs predicci&oacute;n';
+        document.getElementById('btnSemaforo').classList.remove('disabled');
+    }else{
+        mi.className='mode-indicator mode-forecast';mi.innerHTML=currentYear+' &mdash; Predicci&oacute;n (sin datos reales a&uacute;n)';
+        if(currentView==='semaforo')setView('prediccion');
+        document.getElementById('btnSemaforo').classList.add('disabled');
+    }
+}
+
+function updateYear(y){currentYear=y;document.querySelectorAll('.year-btn').forEach(function(b){b.classList.toggle('active',parseInt(b.dataset.year)===y);});document.getElementById('yearSubLabel').textContent=y;updateMap();}
+function updateMonth(m){currentMonth=m;document.getElementById('monthLabel').textContent=MONTHS[m];document.querySelectorAll('.month-dot').forEach(function(d){d.classList.toggle('active',parseInt(d.dataset.month)===m);});updateMap();}
+function setView(v){currentView=v;document.getElementById('btnSemaforo').classList.toggle('active',v==='semaforo');document.getElementById('btnPrediccion').classList.toggle('active',v==='prediccion');updateMap();}
+map.on('click',function(){document.getElementById('infoPanel').classList.remove('visible');});
+updateMap();
+</script>
+</body>
+</html>

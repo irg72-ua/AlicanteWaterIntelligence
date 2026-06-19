@@ -1,0 +1,15 @@
+services:
+  awi-pipeline:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    env_file:
+      - ../.env
+    volumes:
+      # Persiste toda la salida generada en el host
+      - ../output_final:/app/output_final
+      - ../data:/app/data
+      - "../datos descargados:/app/datos descargados"
