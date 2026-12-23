@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWI · Alicante Water Intelligence — Demo</title>
+<meta name="description" content="Demo de Alicante Water Intelligence (Hackathon de Datos AMAEM 2026): predicción del consumo de agua por barrios de Alicante.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  :root { --bg:#06121f; --card:#0c1f33; --line:#173552; --ink:#e6f1fb; --muted:#8fb0cc; --acc:#38bdf8; --acc2:#3b82f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; background:radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.18), transparent), var(--bg); color:var(--ink); min-height:100vh; }
+  main { max-width:1100px; margin:0 auto; padding:56px 24px 64px; }
+  .eyebrow { color:var(--acc); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; }
+  h1 { font-size:clamp(2rem,5vw,3.2rem); margin:.4rem 0 .6rem; letter-spacing:-.02em; }
+  .lead { color:var(--muted); max-width:720px; line-height:1.6; font-size:1.05rem; }
+  .kpis { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0 36px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; min-width:150px; }
+  .kpi b { display:block; font-size:1.5rem; color:var(--acc); }
+  .kpi span { color:var(--muted); font-size:.85rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  a.card { display:flex; flex-direction:column; gap:8px; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; transition:border-color .2s, box-shadow .2s; }
+  a.card:hover, a.card:focus-visible { border-color:var(--acc); box-shadow:0 0 0 3px rgba(56,189,248,.15); outline:none; }
+  .card h2 { margin:0; font-size:1.15rem; }
+  .card p { margin:0; color:var(--muted); line-height:1.5; font-size:.93rem; }
+  .card .go { margin-top:auto; padding-top:10px; color:var(--acc); font-weight:600; font-size:.9rem; }
+  .ic { width:40px; height:40px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--acc),var(--acc2)); }
+  .ic svg { width:22px; height:22px; stroke:#fff; }
+  .note { margin-top:32px; color:var(--muted); font-size:.85rem; line-height:1.55; border-top:1px solid var(--line); padding-top:18px; }
+  .note a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Hackathon de Datos AMAEM 2026 · Demo</div>
+  <h1>AWI · Alicante Water Intelligence</h1>
+  <p class="lead">Predicción del consumo de agua por barrios de Alicante combinando datos de telelectura con
+    variables externas (meteorología, calendario, turismo, demografía…), y un juego para concienciar sobre el ahorro.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>5,57 %</b><span>wMAPE del modelo</span></div>
+    <div class="kpi"><b>0,99</b><span>R²</span></div>
+    <div class="kpi"><b>134</b><span>variables</span></div>
+    <div class="kpi"><b>24</b><span>fuentes de datos</span></div>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="mapa.html">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></div>
+      <h2>Mapa de predicciones</h2>
+      <p>Consumo previsto por barrio y mes de 2025 a 2030. Elige año y mes y pasa el ratón por cada barrio.</p>
+      <span class="go">Abrir mapa →</span>
+    </a>
+    <a class="card" href="juego.html">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z"/></svg></div>
+      <h2>Juego de ahorro</h2>
+      <p>Preguntas sobre tus hábitos que calculan tu eco-score y cuánta agua podrías ahorrar al día.</p>
+      <span class="go">Jugar →</span>
+    </a>
+    <a class="card" href="presentacion.html">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <h2>Presentación del proyecto</h2>
+      <p>El problema, la solución, el pipeline en cinco fases, los resultados y el equipo.</p>
+      <span class="go">Ver presentación →</span>
+    </a>
+  </div>
+
+  <p class="note">Por privacidad, esta demo solo muestra las predicciones del modelo: los datos reales de telelectura de
+    AMAEM no se publican, y el juego no guarda ni envía tus respuestas. Código en
+    <a href="https://github.com/irg72-ua/AlicanteWaterIntelligence">GitHub</a>.</p>
+</main>
+</body>
+</html>
